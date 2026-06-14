@@ -1,0 +1,26 @@
+# 仅用于本地拉起环境容器；环境变量与启动命令见 docker/start_api.sh
+#
+#   docker compose build
+#   docker compose up -d
+#   docker exec -it flashvsr bash
+#   bash /workspace/FlashVSR/docker/start_api.sh
+
+services:
+  flashvsr:
+    build:
+      context: ..
+      dockerfile: FlashVSR/Dockerfile
+    image: flashvsr:latest
+    container_name: flashvsr
+    command: sleep infinity
+    ports:
+      - "9891:9891"
+    volumes:
+      - .:/workspace/FlashVSR
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

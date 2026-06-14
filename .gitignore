@@ -12,10 +12,39 @@ build/
 # Virtual environments
 venv/
 .env/
+.env.*
 
 # Logs
 *.log
+examples/WanVSR/logs/
 
 # IDE files
 .vscode/
 .idea/
+
+# Model weights (keep FlashVSR-v1.1 metadata only)
+examples/WanVSR/FlashVSR-v1.1/**/*.safetensors
+examples/WanVSR/FlashVSR-v1.1/**/*.ckpt
+examples/WanVSR/FlashVSR-v1.1/**/*.pth
+examples/WanVSR/FlashVSR-v1.1/.cache/
+
+# Video / media
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Runtime data (keep test_batch scripts + video_url.txt)
+examples/WanVSR/data/input/
+examples/WanVSR/data/output/
+examples/WanVSR/data/test_batch/output/
+examples/WanVSR/results/
+examples/WanVSR/inputs/
+
+# Generated HTML/JSON from batch runs (scripts are tracked)
+examples/WanVSR/data/test_batch/*.html
+examples/WanVSR/data/test_batch/**/*.json
+
+# Docker build temp
+/tmp/

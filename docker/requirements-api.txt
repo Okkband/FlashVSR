@@ -1,0 +1,7 @@
+# FastAPI 服务与推理辅助依赖
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.0
+python-multipart
+av>=12.0
+tos>=2.9

@@ -1,0 +1,21 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.cache
+**/*.log
+
+# 模型权重不打进镜像（运行时挂载到 examples/WanVSR/FlashVSR-v1.1）
+examples/WanVSR/FlashVSR-v1.1/**/*.safetensors
+examples/WanVSR/FlashVSR-v1.1/**/*.ckpt
+examples/WanVSR/FlashVSR-v1.1/**/*.pth
+examples/WanVSR/FlashVSR-v1.1/**/.cache
+
+# 运行时数据
+examples/WanVSR/data/
+examples/WanVSR/results/
+examples/WanVSR/logs/
+examples/WanVSR/inputs/
+examples/WanVSR/data/test_batch/output/

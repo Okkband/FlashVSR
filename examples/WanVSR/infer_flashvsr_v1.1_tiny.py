@@ -197,10 +197,7 @@ def main():
     RESULT_ROOT = "./results"
     os.makedirs(RESULT_ROOT, exist_ok=True)
     inputs = [
-        "./inputs/example0.mp4",
-        "./inputs/example1.mp4",
-        "./inputs/example2.mp4",
-        "./inputs/example3.mp4",
+        "./inputs/20260609-112527.mp4"
     ]
     seed, scale, dtype, device = 0, 4.0, torch.bfloat16, 'cuda'
     sparse_ratio = 2.0      # Recommended: 1.5 or 2.0. 1.5 → faster; 2.0 → more stable.

@@ -306,6 +306,7 @@ class FlashVSRTinyPipeline(BasePipeline):
         kv_ratio=3.0,
         local_range = 9,
         color_fix = True,
+        color_fix_method: Literal['wavelet', 'adain'] = 'wavelet',
     ):
         # 只接受 cfg=1.0（与原代码一致）
         assert cfg_scale == 1.0, "cfg_scale must be 1.0"
@@ -416,7 +417,7 @@ class FlashVSRTinyPipeline(BasePipeline):
             # Decode
             frames = self.TCDecoder.decode_video(latents.transpose(1, 2),parallel=False, show_progress_bar=False, cond=LQ_video[:,:,:LQ_cur_idx,:,:]).transpose(1, 2).mul_(2).sub_(1)
 
-            # 颜色校正（wavelet）
+            # 颜色校正（默认 wavelet：只迁低频色调，时域更稳、不易过饱和）
             try:
                 if color_fix:
                     frames = self.ColorCorrector(
@@ -424,7 +425,7 @@ class FlashVSRTinyPipeline(BasePipeline):
                         LQ_video[:, :, :frames.shape[2], :, :],
                         clip_range=(-1, 1),
                         chunk_size=16,
-                        method='adain'
+                        method=color_fix_method,
                     )
             except:
                 pass

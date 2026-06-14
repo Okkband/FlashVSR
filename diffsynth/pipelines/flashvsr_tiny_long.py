@@ -306,6 +306,8 @@ class FlashVSRTinyLongPipeline(BasePipeline):
         kv_ratio=3.0,
         local_range = 9,
         color_fix = True,
+        color_fix_method: Literal['wavelet', 'adain'] = 'wavelet',
+        noise_corr: float = 0.0,  # 时域噪声相关系数 α∈[0,1]：0=逐帧独立(原始)，越大时域越稳
     ):
         # 只接受 cfg=1.0（与原代码一致）
         assert cfg_scale == 1.0, "cfg_scale must be 1.0"
@@ -333,6 +335,12 @@ class FlashVSRTinyLongPipeline(BasePipeline):
             noise = self.generate_noise((1, 16, (num_frames - 1) // 4, height//8, width//8), seed=seed, device=self.device, dtype=self.torch_dtype)
         else:
             noise = self.generate_noise((1, 16, (num_frames - 1) // 4 + 1, height//8, width//8), seed=seed, device=self.device, dtype=self.torch_dtype)
+        # 时域相关噪声：noise = sqrt(α)·shared + sqrt(1-α)·iid，保持每帧仍为 N(0,1)。
+        # α>0 让相邻帧共享同一份随机分量，减少单步扩散对小结构（如眼睛）的逐帧"重猜"抖动。
+        if noise_corr and noise_corr > 0.0:
+            a = float(min(max(noise_corr, 0.0), 1.0))
+            shared = noise[:, :, :1, :, :]  # 取第一帧作为共享随机分量
+            noise = (a ** 0.5) * shared + ((1.0 - a) ** 0.5) * noise
         # noise = noise.to(dtype=self.torch_dtype, device=self.device)
         latents = noise
 
@@ -412,7 +420,7 @@ class FlashVSRTinyLongPipeline(BasePipeline):
                 cur_LQ_frame = LQ_video[:,:,LQ_pre_idx:LQ_cur_idx,:,:].to(self.device)
                 cur_frames = self.TCDecoder.decode_video(cur_latents.transpose(1, 2),parallel=False, show_progress_bar=False, cond=LQ_video[:,:,LQ_pre_idx:LQ_cur_idx,:,:].to(self.device)).transpose(1, 2).mul_(2).sub_(1)
 
-                # 颜色校正（wavelet）
+                # 颜色校正（默认 wavelet：只迁低频色调，时域更稳、不易过饱和）
                 try:
                     if color_fix:
                         cur_frames = self.ColorCorrector(
@@ -420,7 +428,7 @@ class FlashVSRTinyLongPipeline(BasePipeline):
                             cur_LQ_frame,
                             clip_range=(-1, 1),
                             chunk_size=None,
-                            method='adain'
+                            method=color_fix_method,
                         )
                 except:
                     pass
